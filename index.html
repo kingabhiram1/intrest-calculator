@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SUAB | Finance Calculator</title>
+  <meta name="description" content="SUAB is a focused finance calculator for loans, deposits, SIP, savings goals, and investments." />
+  <meta name="theme-color" content="#101820" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="SUAB" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/svg+xml" href="icons/suab-192.svg" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/suab-192.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+  
+</head>
+<body>
+  <div class="background" aria-hidden="true"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div>
+          <p class="eyebrow">SUAB</p>
+          <h1>Simple numbers. Better decisions.</h1>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button id="themeToggle" class="icon-button" type="button" aria-label="Toggle theme">Theme</button>
+        <button id="installBtn" class="primary-button" type="button">Install App</button>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <aside class="sidebar" aria-label="Calculator selection">
+        <p class="sidebar-title">SUAB Tools</p>
+        <nav>
+          <ul class="nav-list">
+            <li><button class="nav-item active" data-panel="loan" type="button">Loan</button></li>
+            <li><button class="nav-item" data-panel="deposit" type="button">FD</button></li>
+            <li><button class="nav-item" data-panel="rd" type="button">RD</button></li>
+            <li><button class="nav-item" data-panel="sip" type="button">SIP</button></li>
+            <li><button class="nav-item" data-panel="lumpsum" type="button">Lump Sum</button></li>
+            <li><button class="nav-item" data-panel="compare" type="button">Compare</button></li>
+            <li><button class="nav-item" data-panel="inflation" type="button">Inflation</button></li>
+            <li><button class="nav-item" data-panel="goal" type="button">Savings</button></li>
+          </ul>
+        </nav>
+
+        <div class="status-card">
+          <p class="status-label">SUAB Recent</p>
+          <div id="recentList" class="recent-list" aria-live="polite"></div>
+        </div>
+      </aside>
+
+      <section class="content">
+
+        <section class="panel active" data-panel="loan">
+          <div class="panel-header">
+            <h2>Loan Calculator</h2>
+            <p>EMI, simple interest, compound interest, amortization schedule, and payoff visuals.</p>
+          </div>
+          <form id="loanForm" class="grid form-grid" autocomplete="off">
+            <label>
+              Loan amount
+              <input id="loanPrincipal" type="number" min="0" step="0.01" placeholder="100000" required />
+            </label>
+            <label>
+              Annual interest rate (%)
+              <input id="loanRate" type="number" min="0" step="0.01" placeholder="8.5" required />
+            </label>
+            <label>
+              Tenure
+              <input id="loanYears" type="number" min="0" step="0.01" placeholder="5" required />
+            </label>
+            <label>
+              Tenure unit
+              <select id="loanTenureUnit">
+                <option value="years" selected>Years</option>
+                <option value="months">Months</option>
+              </select>
+            </label>
+            <fieldset class="field-group">
+              <legend>Calculation mode</legend>
+              <label><input name="loanMode" type="radio" value="emi" checked /> EMI</label>
+              <label><input name="loanMode" type="radio" value="simple" /> Simple</label>
+              <label><input name="loanMode" type="radio" value="compound" /> Compound</label>
+            </fieldset>
+
+            <div class="span-full actions-row">
+              <button id="loanCalculate" class="primary-button" type="button">Calculate</button>
+            </div>
+          </form>
+
+          <div class="results-grid">
+            <article class="result-card" id="loanSummary" aria-live="polite"></article>
+            <article class="chart-card">
+              <canvas id="loanChart" width="640" height="320" aria-label="Loan payoff chart"></canvas>
+            </article>
+          </div>
+
+          <div class="actions-row small-gap">
+            <button id="loanScheduleBtn" class="secondary-button" type="button">Toggle Amortization</button>
+            <button id="downloadLoanCsv" class="secondary-button" type="button">Download CSV</button>
+            <button id="exportLoanPdf" class="secondary-button" type="button">Export PDF</button>
+          </div>
+
+          <section id="amortizationPanel" class="amortization-panel hidden" aria-live="polite">
+            <h3>Amortization schedule</h3>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Month</th>
+                    <th>EMI</th>
+                    <th>Principal</th>
+                    <th>Interest</th>
+                    <th>Balance</th>
+                  </tr>
+                </thead>
+                <tbody id="amortizationBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="panel" data-panel="deposit">
+          <div class="panel-header">
+            <h2>Fixed Deposit</h2>
+            <p>Simple and compound FD planning with adjustable compounding frequency.</p>
+          </div>
+          <form id="depositForm" class="grid form-grid" autocomplete="off">
+            <label>
+              Deposit amount
+              <input id="fdPrincipal" type="number" min="0" step="0.01" placeholder="100000" required />
+            </label>
+            <label>
+              Annual rate (%)
+              <input id="fdRate" type="number" min="0" step="0.01" placeholder="6.5" required />
+            </label>
+            <label>
+              Tenure
+              <input id="fdYears" type="number" min="0" step="0.01" placeholder="5" required />
+            </label>
+            <label>
+              Tenure unit
+              <select id="fdTenureUnit">
+                <option value="years" selected>Years</option>
+                <option value="months">Months</option>
+              </select>
+            </label>
+            <label>
+              Compounding frequency
+              <select id="fdCompound">
+                <option value="1">Annual</option>
+                <option value="2">Semi-Annual</option>
+                <option value="4">Quarterly</option>
+                <option value="12" selected>Monthly</option>
+                <option value="365">Daily</option>
+              </select>
+            </label>
+            <fieldset class="field-group">
+              <legend>Calculation type</legend>
+              <label><input name="fdMode" type="radio" value="compound" checked /> Compound</label>
+              <label><input name="fdMode" type="radio" value="simple" /> Simple</label>
+            </fieldset>
+            <div class="span-full actions-row">
+              <button id="fdCalculate" class="primary-button" type="button">Calculate</button>
+            </div>
+          </form>
+          <div class="results-grid">
+            <article class="result-card" id="fdSummary" aria-live="polite"></article>
+            <article class="chart-card">
+              <canvas id="fdChart" width="640" height="320" aria-label="Deposit growth chart"></canvas>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel" data-panel="rd">
+          <div class="panel-header">
+            <h2>Recurring Deposit</h2>
+            <p>Monthly contribution planning with maturity and interest earned details.</p>
+          </div>
+          <form id="rdForm" class="grid form-grid" autocomplete="off">
+            <label>
+              Monthly deposit
+              <input id="rdMonthly" type="number" min="0" step="0.01" placeholder="1000" required />
+            </label>
+            <label>
+              Annual rate (%)
+              <input id="rdRate" type="number" min="0" step="0.01" placeholder="7" required />
+            </label>
+            <label>
+              Tenure
+              <input id="rdYears" type="number" min="0" step="0.01" placeholder="5" required />
+            </label>
+            <label>
+              Tenure unit
+              <select id="rdTenureUnit">
+                <option value="years" selected>Years</option>
+                <option value="months">Months</option>
+              </select>
+            </label>
+            <div class="span-full actions-row">
+              <button id="rdCalculate" class="primary-button" type="button">Calculate</button>
+            </div>
+          </form>
+          <div class="results-grid">
+            <article class="result-card" id="rdSummary" aria-live="polite"></article>
+            <article class="chart-card">
+              <canvas id="rdChart" width="640" height="320" aria-label="Recurring deposit growth chart"></canvas>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel" data-panel="sip">
+          <div class="panel-header">
+            <h2>SIP Calculator</h2>
+            <p>Estimate future value, total invested, and wealth gained from monthly SIPs.</p>
+          </div>
+          <form id="sipForm" class="grid form-grid" autocomplete="off">
+            <label>
+              Monthly investment
+              <input id="sipMonthly" type="number" min="0" step="0.01" placeholder="5000" required />
+            </label>
+            <label>
+              Expected annual return (%)
+              <input id="sipRate" type="number" min="0" step="0.01" placeholder="12" required />
+            </label>
+            <label>
+              Investment period
+              <input id="sipYears" type="number" min="0" step="0.01" placeholder="10" required />
+            </label>
+            <label>
+              Period unit
+              <select id="sipTenureUnit">
+                <option value="years" selected>Years</option>
+                <option value="months">Months</option>
+              </select>
+            </label>
+            <div class="span-full actions-row">
+              <button id="sipCalculate" class="primary-button" type="button">Calculate</button>
+            </div>
+          </form>
+          <div class="results-grid">
+            <article class="result-card" id="sipSummary" aria-live="polite"></article>
+            <article class="chart-card">
+              <canvas id="sipChart" width="640" height="320" aria-label="SIP growth chart"></canvas>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel" data-panel="lumpsum">
+          <div class="panel-header">
+            <h2>Lump Sum Investment</h2>
+            <p>Plan one-time investments and track future wealth gain over time.</p>
+          </div>
+          <form id="lumpForm" class="grid form-grid" autocomplete="off">
+            <label>
+              Initial investment
+              <input id="lumpAmount" type="number" min="0" step="0.01" placeholder="100000" required />
+            </label>
+            <label>
+              Expected annual return (%)
+              <input id="lumpRate" type="number" min="0" step="0.01" placeholder="10" required />
+            </label>
+            <label>
+              Investment period
+              <input id="lumpYears" type="number" min="0" step="0.01" placeholder="15" required />
+            </label>
+            <label>
+              Period unit
+              <select id="lumpTenureUnit">
+                <option value="years" selected>Years</option>
+                <option value="months">Months</option>
+              </select>
+            </label>
+            <div class="span-full actions-row">
+              <button id="lumpCalculate" class="primary-button" type="button">Calculate</button>
+            </div>
+          </form>
+          <div class="results-grid">
+            <article class="result-card" id="lumpSummary" aria-live="polite"></article>
+            <article class="chart-card">
+              <canvas id="lumpChart" width="640" height="320" aria-label="Lump sum growth chart"></canvas>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel" data-panel="compare">
+          <div class="panel-header">
+            <h2>Loan Comparison</h2>
+            <p>Compare two loan plans side-by-side and choose the most economical option.</p>
+          </div>
+          <form id="compareForm" class="grid form-grid" autocomplete="off">
+            <label>
+              Loan 1 amount
+              <input id="comp1Principal" type="number" min="0" step="0.01" placeholder="100000" required />
+            </label>
+            <label>
+              Loan 1 annual rate (%)
+              <input id="comp1Rate" type="number" min="0" step="0.01" placeholder="8" required />
+            </label>
+            <label>
+              Loan 1 tenure
+              <input id="comp1Years" type="number" min="0" step="0.01" placeholder="5" required />
+            </label>
+            <label>
+              Loan 1 unit
+              <select id="comp1TenureUnit">
+                <option value="years" selected>Years</option>
+                <option value="months">Months</option>
+              </select>
+            </label>
+            <label>
+              Loan 2 amount
+              <input id="comp2Principal" type="number" min="0" step="0.01" placeholder="100000" required />
+            </label>
+            <label>
+              Loan 2 annual rate (%)
+              <input id="comp2Rate" type="number" min="0" step="0.01" placeholder="9" required />
+            </label>
+            <label>
+              Loan 2 tenure
+              <input id="comp2Years" type="number" min="0" step="0.01" placeholder="5" required />
+            </label>
+            <label>
+              Loan 2 unit
+              <select id="comp2TenureUnit">
+                <option value="years" selected>Years</option>
+                <option value="months">Months</option>
+              </select>
+            </label>
+            <div class="span-full actions-row">
+              <button id="compareCalculate" class="primary-button" type="button">Compare Loans</button>
+            </div>
+          </form>
+          <div class="results-grid">
+            <article class="result-card" id="compareSummary" aria-live="polite"></article>
+          </div>
+        </section>
+
+        <section class="panel" data-panel="inflation">
+          <div class="panel-header">
+            <h2>Inflation Calculator</h2>
+            <p>Estimate future prices and purchasing power after inflation.</p>
+          </div>
+          <form id="inflationForm" class="grid form-grid" autocomplete="off">
+            <label>
+              Present value
+              <input id="inflPresent" type="number" min="0" step="0.01" placeholder="100000" required />
+            </label>
+            <label>
+              Annual inflation rate (%)
+              <input id="inflRate" type="number" min="0" step="0.01" placeholder="6" required />
+            </label>
+            <label>
+              Time period
+              <input id="inflYears" type="number" min="0" step="0.01" placeholder="10" required />
+            </label>
+            <label>
+              Period unit
+              <select id="inflTenureUnit">
+                <option value="years" selected>Years</option>
+                <option value="months">Months</option>
+              </select>
+            </label>
+            <div class="span-full actions-row">
+              <button id="inflationCalculate" class="primary-button" type="button">Calculate</button>
+            </div>
+          </form>
+          <div class="results-grid">
+            <article class="result-card" id="inflationSummary" aria-live="polite"></article>
+          </div>
+        </section>
+
+        <section class="panel" data-panel="goal">
+          <div class="panel-header">
+            <h2>Savings Goal</h2>
+            <p>Find the monthly investment required to reach your target amount.</p>
+          </div>
+          <form id="goalForm" class="grid form-grid" autocomplete="off">
+            <label>
+              Target amount
+              <input id="goalTarget" type="number" min="0" step="0.01" placeholder="1000000" required />
+            </label>
+            <label>
+              Expected annual return (%)
+              <input id="goalRate" type="number" min="0" step="0.01" placeholder="10" required />
+            </label>
+            <label>
+              Time to save
+              <input id="goalYears" type="number" min="0" step="0.01" placeholder="10" required />
+            </label>
+            <label>
+              Period unit
+              <select id="goalTenureUnit">
+                <option value="years" selected>Years</option>
+                <option value="months">Months</option>
+              </select>
+            </label>
+            <div class="span-full actions-row">
+              <button id="goalCalculate" class="primary-button" type="button">Calculate</button>
+            </div>
+          </form>
+          <div class="results-grid">
+            <article class="result-card" id="goalSummary" aria-live="polite"></article>
+          </div>
+        </section>
+
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>SUAB | Installable finance toolkit</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

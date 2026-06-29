@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SUAB app icon">
+  <defs>
+    <linearGradient id="suabIcon" x1="64" y1="48" x2="448" y2="464" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c6f24a" />
+      <stop offset="1" stop-color="#ffd166" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="86" fill="#101820" />
+  <rect x="48" y="48" width="416" height="416" rx="64" fill="url(#suabIcon)" />
+  <path d="M149 146h214v64H220v43h107c43 0 75 31 75 73 0 45-35 78-84 78H144v-64h166c17 0 27-8 27-21 0-14-10-21-27-21h-86c-48 0-80-31-80-75 0-43 32-77 80-77Z" fill="#101820" />
+  <path d="M117 113h278v38H117Zm0 251h278v38H117Z" fill="#101820" opacity=".24" />
+</svg>

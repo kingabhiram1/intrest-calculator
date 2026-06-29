@@ -1,0 +1,24 @@
+{
+  "name": "SUAB",
+  "short_name": "SUAB",
+  "description": "SUAB is an installable finance calculator for loans, deposits, SIPs, savings goals, and more.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#101820",
+  "theme_color": "#101820",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icons/suab-192.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192"
+    },
+    {
+      "src": "icons/suab-512.svg",
+      "type": "image/svg+xml",
+      "sizes": "512x512"
+    }
+  ],
+  "categories": ["finance", "productivity", "utilities"],
+  "prefer_related_applications": false
+}
